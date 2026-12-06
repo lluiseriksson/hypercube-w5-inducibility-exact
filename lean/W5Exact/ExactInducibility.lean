@@ -294,8 +294,15 @@ theorem mu_star_asymptotic_one_third :
     (3 * 2 * 2) * 3 = 1 * (4 * 3 * 3) := by
   decide
 
-theorem mu_star_finite_samples :
-    (1 * 2 = 2) ∧ (27 * 10 = 270) ∧ (9 * 28 = 252) := by
+/-! Exact finite-n closed-form evaluations of Prop. 2.1 at m = 2, 3, 4 (n = 4, 6, 8):
+    2 * C(m,2) * m / C(2m,3) * (p_{m-2}(0)+p_{m-2}(2)) * (p_{m-1}(1)+p_{m-1}(2))
+    - m = 2 (Q_4): (2*1*2 / 4) * (1/1) * (1/2) = 1/2
+    - m = 3 (Q_6): (2*3*3 / 20) * (1/2) * (3/4) = 27/80
+    - m = 4 (Q_8): (2*6*4 / 56) * (2/4) * (6/8) = 9/28 -/
+theorem mu_star_closed_form_m2_m3_m4 :
+    (2 * 1 * 2 * 1 * 1) * 2 = 1 * (4 * 1 * 2) ∧
+    (2 * 3 * 3 * 1 * 3) * 80 = 27 * (20 * 2 * 4) ∧
+    (2 * 6 * 4 * 2 * 6) * 28 = 9 * (56 * 4 * 8) := by
   decide
 
 end W5Exact

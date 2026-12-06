@@ -11,7 +11,7 @@ Checks (5/5):
      coloring), confirming every single normalization constant (96, 384, 384, 80) and
      all five diagonal/overlap remainders E_02^(1), E_02^(2), E_12, E_23, E_34 <= bound.
   4. Exact finite-n lower bound verification for the balanced two-part mod-3 product
-     construction mu* on Q_n (n = 4, 6, 8, 10) AND closed-form symbolic proof that
+     construction mu* on Q_n (n = 4, 6, 8) AND closed-form symbolic proof that
      ind(W_5, mu*, Q_{2m}) -> 1/3 as m -> infty.
   5. Exact verification of the universal all-n envelope constants (d_12, 4 d_02 + d_23,
      d_34, 2 d_02) and exact sharp finite-dimension crossover n_0 beating Bodnar-Pikhurko's
@@ -176,41 +176,19 @@ def verify_exact_sos_on_Qn(
         Qm = Q4_mat[f"02_{t}"]
         cnt_f = [0] * 6
         by_dim = [[0] * 6 for _ in range(n)]
+        diag_v = 0
         for a, b in pairs_n:
             f = (col[v ^ (1 << a)] + col[v ^ (1 << b)]) + 3 * col[v ^ (1 << a) ^ (1 << b)]
             cnt_f[f] += 1
             by_dim[a][f] += 1
             by_dim[b][f] += 1
-            E02_ov2 += Qm[f][f]
+            diag_v += Qm[f][f]
+        E02_ov2 += diag_v
         for f1 in range(6):
             for f2 in range(6):
                 G02_num += cnt_f[f1] * cnt_f[f2] * Qm[f1][f2]
-        # Overlap >= 1 along each shared axis d:
-        # Note: pairs sharing exactly 1 axis = sum_d (sum_{F1,F2 containing d} - diag) - 2*diag?
-        # Carefully: each diag pair {a,b} appears in BOTH by_dim[a] and by_dim[b], so
-        #   sum_d (by_dim[d]^T Q by_dim[d]) = E02_ov1 + 2 * E02_ov2!
-        sum_shared = 0
-        for d in range(n):
-            bd = by_dim[d]
-            for f1 in range(6):
-                if bd[f1] == 0:
-                    continue
-                for f2 in range(6):
-                    if bd[f2] != 0:
-                        sum_shared += bd[f1] * bd[f2] * Qm[f1][f2]
-        E02_ov1 += sum_shared - 2 * E02_ov2
-    # Direct per-vertex exact overlap-1 computation (sum_d (by_dim[d]^T Q by_dim[d]) - 2 * diag_v)
-    E02_ov1 = 0
-    for v in range(1 << n):
-        t = col[v]
-        Qm = Q4_mat[f"02_{t}"]
-        by_dim = [[0] * 6 for _ in range(n)]
-        diag_v = 0
-        for a, b in pairs_n:
-            f = (col[v ^ (1 << a)] + col[v ^ (1 << b)]) + 3 * col[v ^ (1 << a) ^ (1 << b)]
-            by_dim[a][f] += 1
-            by_dim[b][f] += 1
-            diag_v += Qm[f][f]
+        # Each diagonal pair {a,b} appears in both by_dim[a] and by_dim[b],
+        # so sum_d (by_dim[d]^T Q by_dim[d]) = overlap1_v + 2 * diag_v.
         s_sh = 0
         for d in range(n):
             bd = by_dim[d]

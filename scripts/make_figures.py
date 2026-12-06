@@ -68,22 +68,22 @@ slacks = [0.0, 1.9954e-3, 1.9982e-3, 1.8794e-2]
 colors = ["#196f3d", "#2874a6", "#5499c7", "#85c1e9"]
 bars = ax2.bar(range(4), max_vals, color=colors, width=0.58, edgecolor="#1c2833", lw=0.8)
 ax2.axhline(1.0 / 3.0, color="#196f3d", ls="--", lw=1.4, label=r"Exact threshold $1/3 = 0.333\ldots$")
-ax2.set_ylim(0.305, 0.340)
+ax2.set_ylim(0.305, 0.342)
 ax2.set_xticks(range(4))
 ax2.set_xticklabels(cats, fontsize=8.0)
 ax2.set_ylabel(r"Exact certified maximum $\max F_5(H)$")
 ax2.set_title(r"(b) Exact zero-gap certification & stability gap across $2^{32}$ $Q_5$'s")
 ax2.grid(True, axis="y", ls=":", alpha=0.4)
-labels_top = [r"$= \frac{1}{3}$ exact", r"$-1.995\times 10^{-3}$", r"$-1.998\times 10^{-3}$", r"$-1.879\times 10^{-2}$"]
+labels_top = [r"$= \frac{1}{3}$ exact", "$-1.995$\n" + r"$\times 10^{-3}$", "$-1.998$\n" + r"$\times 10^{-3}$", r"$-1.879\times 10^{-2}$"]
 for i, (b, lbl) in enumerate(zip(bars, labels_top)):
     if i in (1, 2):
-        ax2.text(b.get_x() + b.get_width() / 2.0, b.get_height() - 0.0020, lbl,
-                 ha="center", va="top", fontsize=8.0, fontweight="bold", color="white")
+        ax2.text(b.get_x() + b.get_width() / 2.0, b.get_height() - 0.0018, lbl,
+                 ha="center", va="top", fontsize=7.6, fontweight="bold", color="white", linespacing=1.15)
     else:
         ax2.text(b.get_x() + b.get_width() / 2.0, b.get_height() + 0.0008, lbl,
                  ha="center", va="bottom", fontsize=8.2, fontweight="bold",
                  color="#145a32" if i == 0 else "#1b4f72")
-ax2.legend(loc="lower left", frameon=True, framealpha=0.95)
+ax2.legend(loc="upper right", frameon=True, framealpha=0.95)
 
 plt.tight_layout(w_pad=2.2)
 out_dir = pathlib.Path(__file__).resolve().parent.parent / "paper" / "figures"
