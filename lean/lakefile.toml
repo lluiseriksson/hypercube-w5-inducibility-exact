@@ -1,0 +1,10 @@
+name = "W5Exact"
+version = "0.1.0"
+defaultTargets = ["W5Exact", "w5_exact_check"]
+
+[[lean_lib]]
+name = "W5Exact"
+
+[[lean_exe]]
+name = "w5_exact_check"
+root = "Main"

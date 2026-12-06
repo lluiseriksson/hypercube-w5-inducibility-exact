@@ -1,0 +1,8 @@
+lean/.lake/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+__pycache__/
+*.pyc

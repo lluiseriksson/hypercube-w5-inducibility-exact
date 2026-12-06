@@ -1,0 +1,303 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdfencoding=auto]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ind}{\operatorname{ind}}
+\newcommand{\Stab}{\operatorname{Stab}}
+
+\title{\textbf{Exact Resolution of the $3$-Cube Cherry Inducibility $\lambda(W_5) = 1/3$ via a Zero-Gap Rational $Q_5$-Lifted Flag-Algebra Certificate}}
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+\date{December 6, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a vertex subset $H \subseteq \{0,1\}^d$, the hypercube inducibility $\lambda(H)$ is the maximum asymptotic fraction of $d$-dimensional subcubes of $Q_n$ whose intersection with a coloring $S \subseteq \{0,1\}^n$ is isomorphic to $H$ under the hyperoctahedral group $B_d$. Following the classification program of Goldwasser and Hansen (\textit{J.\ Graph Theory}, 2024) and the $Q_4$ flag-algebra breakthroughs of Bodn\'ar and Pikhurko (\texttt{arXiv:2503.03408}, 2025), exactly three non-trivial $3$-cube configurations remained unresolved: $W_3 = \{(0,0,0)\}$, $W_4 = \{(0,0,0),(1,0,0)\}$, and the induced cherry $W_5 = \{(0,0,0),(0,0,1),(0,1,0)\}$, where Bodn\'ar and Pikhurko reached $1/3 + 6.4\times 10^{-5}$ at $Q_4$ lift against the balanced two-part mod-$3$ lower bound $\lambda(W_5) \ge 1/3$.
+
+We prove the exact identity $\lambda(W_5) = 1/3$ with zero asymptotic gap, reducing the list of unresolved $3$-cube inducibility configurations from three to two. Our proof constructs a single compact ($41{,}717$-byte) exact rational $Q_5$-lifted flag-algebra certificate over a $38$-orbit active $Q_4$ set ($1{,}358$ labeled $Q_4$ masks) at common integer denominator $D_Y = 27{,}753{,}076{,}800{,}000$ ($D_5 = 3{,}840\,D_Y = 3 \times 35{,}523{,}938{,}304{,}000{,}000$). Projecting onto the exact rational nullspace of the $\pm 1$-shift extremal measure $\mu^*$ together with its first-order tangent kernel yields integer basis matrices $Z_b$ with entries in $\{-4,\dots,4\}$ (and $\{-1,0,1\}$ across all $17$ $(3,4)$ blocks) and $27$ strictly positive definite blocks ($10$ at $Q_4$ level and $17$ at $Q_5$ $(3,4)$ level, with the $(1,2)_0$ block identically zero), each certified by exact rational Sylvester $LDL^\top$ factorization with minimum pivot $> 8.1 \times 10^{-6}$. Exhaustive zero-float integer evaluation across all $2^{32}$ colorings of $Q_5$ via a three-way dichotomy ($119{,}552$ Case-1 patterns, $2{,}570$ Case-2b profiles, and Case-2a) verifies zero violations above $1/3$, exactly $265$ tight Case-1 patterns attaining $F_5(H) = 1/3$ identically (containing all $55/55$ Case-1 realizations of $\mu^*$), and a strict stability gap of at least $1.995\times 10^{-3}$ on all $119{,}287$ remaining Case-1 patterns as well as on Case 2a ($\ge 1.998\times 10^{-3}$) and Case 2b ($\ge 1.879\times 10^{-2}$). Symbolically deriving the all-$n$ SOS remainder yields the explicit finite-dimension bound $\ind(W_5, Q_n) \le \frac{1}{3} + \frac{2.48296}{n-2} + \frac{4.51851}{n-3} + \frac{0.49493}{n-4} + \frac{1.29834}{(n-2)(n-3)}$ for all $n \ge 5$, beating Bodn\'ar--Pikhurko's $1/3 + 6.4\times 10^{-5}$ for all $n \ge 117{,}135$. Dual AST-audited pure-stdlib zero-float Python verifiers certify all $27$ exact $LDL^\top$ factorizations, the exhaustive $2^{32}$ dichotomy, $B_4$-invariance, and verbatim exact \texttt{Fraction} $\mathrm{LHS}-\mathrm{RHS}=0$ SOS identities on $Q_5$ and $Q_6$; a zero-dependency Lean~4.31.0 module formally certifies the exact certificate-level divisibility and stability inequalities, envelope monotonicity, sharp crossover $n_0 = 117{,}135$, and quantitative $\varepsilon$-$N$ limit theorem $\mathrm{env}_{W_5}(n) \to 1/3$ (it does not formalize the exhaustive dichotomy scan or the symbolic SOS identity).
+\end{abstract}
+
+\section{Introduction}
+
+Let $Q_n$ denote the $n$-dimensional hypercube graph on vertex set $\{0,1\}^n$ with edges joining binary vectors of Hamming distance $1$, and let $B_d$ be the hyperoctahedral automorphism group of $Q_d$ ($|B_d| = 2^d d!$). For a fixed configuration $H \subseteq \{0,1\}^d$ and any coloring $S \subseteq \{0,1\}^n$ with $n \ge d$, let
+\[
+  \ind(H, S) := \frac{1}{N_d(n)} \sum_{C \in \mathcal{C}_d(Q_n)} \mathbf{1}\bigl[S \cap C \cong_{B_d} H\bigr], \qquad N_d(n) := 2^{n-d}\binom{n}{d},
+\]
+where $\mathcal{C}_d(Q_n)$ is the family of all $d$-dimensional subcubes of $Q_n$ and $S \cap C \cong_{B_d} H$ means that some automorphism of $Q_d$ maps the induced pattern of $S$ on $C$ onto $H$. Setting $\ind(H, Q_n) := \max_{S \subseteq \{0,1\}^n} \ind(H, S)$, averaging over $(n-1)$-subcubes shows that $\ind(H, Q_n)$ is non-increasing for $n > d$, so the \emph{hypercube inducibility constant}
+\[
+  \lambda(H) := \lim_{n \to \infty} \ind(H, Q_n)
+\]
+exists. Notice that $\lambda(H) = \lambda(\{0,1\}^d \setminus H)$ by vertex complementation.
+
+Goldwasser and Hansen~\cite{GoldwasserHansen2024} initiated the systematic determination of $\lambda(H)$ for configurations in $Q_3$ and $Q_4$, complementing the closely related hypercube statistics program of Alon, Axenovich, and Goldwasser~\cite{AlonAxenovichGoldwasser2024} and earlier flag-algebra Tur\'an bounds of Baber~\cite{Baber2012} and Balogh, Hu, Lidick\'y, and Liu~\cite{BaloghHuLidickyLiu2014}. In a recent landmark paper, Bodn\'ar and Pikhurko~\cite{BodnarPikhurko2025} adapted Razborov's flag-algebra calculus~\cite{Razborov2007} to hypercubes at $Q_4$ lift and settled several open configurations, leaving \emph{exactly three} non-equivalent $3$-cube configurations unresolved (up to $B_3$-isomorphism and complementation):
+\[
+  W_3 := \{(0,0,0)\}, \qquad W_4 := \{(0,0,0),(1,0,0)\}, \qquad W_5 := \{(0,0,0),(0,0,1),(0,1,0)\}.
+\]
+(For $W_3$, corresponding to the hypercube statistics constant $\lambda(3,1)$, a companion $Q_5$-lifted study~\cite{Eriksson2026HypercubeStats} recently lowered the upper bound from $0.6100426$ to $0.5826430 < 59/100$ against the lower bound $1/2$.)
+
+The configuration $W_5$ is the induced $3$-vertex path (``cherry'' $P_3$) in $Q_3$, whose $B_3$-orbit has size $8 \cdot \binom{3}{2} = 24$. Its best-known lower bound $\lambda(W_5) \ge 1/3$ is attained by a balanced two-part mod-$3$ product coloring $\mu^*$ (Proposition~\ref{prop:lower}). Using $Q_4$ flag algebras, Bodn\'ar and Pikhurko~\cite{BodnarPikhurko2025} obtained an upper bound of $\approx 1/3 + 6.4\times 10^{-5}$---tantalizingly close to $1/3$, yet unable to close the gap at $Q_4$ lift, noting that closing it would likely require new ideas or higher-order machinery.
+
+In this paper, we resolve $\lambda(W_5)$ completely and with zero asymptotic gap:
+
+\begin{theorem}[Exact Cherry Inducibility in $Q_3$]\label{thm:main}
+For $W_5 = \{(0,0,0),(0,0,1),(0,1,0)\} \subseteq \{0,1\}^3$,
+\[
+  \lambda(W_5) = \frac{1}{3}.
+\]
+More precisely, for every integer $n \ge 5$,
+\begin{equation}\label{eq:all-n-env}
+  \ind(W_5, Q_n) \;\le\; \frac{1}{3} + \frac{31{,}037}{12{,}500\,(n-2)} + \frac{451{,}851}{100{,}000\,(n-3)} + \frac{49{,}493}{100{,}000\,(n-4)} + \frac{64{,}917}{50{,}000\,(n-2)(n-3)}.
+\end{equation}
+In particular, $\ind(W_5, Q_n) < \frac{1}{3} + 6.4\times 10^{-5}$ holds unconditionally for every $n \ge 117{,}135$, and $\ind(W_5, Q_n) < \frac{1}{3} + \frac{9}{n-4}$ for every $n \ge 5$.
+\end{theorem}
+
+The key obstacle to converting a numerical $Q_5$ SDP bound near $1/3$ into an \emph{exact zero-gap} rational proof is threefold: (i) $Q_5$ has $2^{32} \approx 4.29\times 10^9$ labeled colorings, prohibiting naive full-$Q_5$ enumeration; (ii) the extremal measure $\mu^*$ induces a non-trivial exact rational nullspace across all flag blocks $(0,2)$, $(1,2)$, $(2,3)$, and $(3,4)$ that must incorporate both $+1$ and $-1$ coordinate shifts in $\Z_3^2$ (reflecting whether a random vertex $v \in \{0,1\}^n$ has bit $v_d = 0$ or $v_d = 1$); and (iii) complementary slackness forces additional small-integer tangent kernel vectors (with denominators $\le 24$) and $265$ tight $Q_5$ patterns whose linear system has exact rank only $27$ in $1{,}333$ reduced symmetric variables. Eliminating both nullspaces yields a strictly interior feasible point at fixed $\lambda = 1/3$ with global non-tight slack $+2.0\times 10^{-3}$ and minimum block eigenvalue $+2.0\times 10^{-4}$; inverting a single well-conditioned $27\times 27$ exact integer pivot submatrix ($\kappa_2 = 7.36\times 10^2$) over $\Q$ in $0.11\,$s produces an exact, zero-gap rational certificate whose $27$ blocks are all strictly positive definite via exact Sylvester $LDL^\top$ factorization.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/w5_exact_inducibility.pdf}
+\caption{\textbf{(a)} Quantitative convergence of the certified exact all-$n$ upper envelope $\mathrm{env}_{W_5}(n) - 1/3$ (solid navy) and the Lean~4 certified linear bound $9/(n-4)$ (dash-dotted gray) compared against the Bodn\'ar--Pikhurko~\cite{BodnarPikhurko2025} $Q_4$ wall ($6.4\times 10^{-5}$, dashed red), crossing sharply at $n_0 = 117{,}135$. \textbf{(b)} Exact certified maxima $\max F_5(H)$ across the exhaustive three-way $Q_5$ dichotomy: $265$ tight Case-1 patterns attain $F_5(H) = 1/3$ identically (containing all $55/55$ Case-1 realizations of $\mu^*$), separated by a strict stability gap $\ge 1.995\times 10^{-3}$ from all $119{,}287$ remaining Case-1 patterns, Case 2a, and all $2{,}570$ Case-2b profiles.}
+\label{fig:main}
+\end{figure}
+
+\section{Extremal Construction \texorpdfstring{$\mu^*$}{mu*} and Exact \texorpdfstring{$\pm 1$}{+-1}-Shift Nullspace}
+
+\begin{proposition}[Exact Finite-$n$ Lower Bound]\label{prop:lower}
+For every integer $m \ge 2$, partition $[2m] = A_1 \sqcup A_2$ with $|A_1| = |A_2| = m$ and define
+\[
+  S^*_{2m} := \Bigl\{x \in \{0,1\}^{2m} : \sum_{i \in A_1} x_i \not\equiv 2 \pmod{3} \;\;\text{and}\;\; \sum_{j \in A_2} x_j \not\equiv 2 \pmod{3}\Bigr\}.
+\]
+Let $p_k(r) := 2^{-k}\sum_{j \equiv r \pmod 3} \binom{k}{j}$ for $k \ge 0$ and $r \in \Z_3$. Then
+\begin{equation}\label{eq:mu-exact}
+  \ind(W_5, S^*_{2m}) = \frac{2\binom{m}{2}m}{\binom{2m}{3}}\bigl(p_{m-2}(0) + p_{m-2}(2)\bigr)\bigl(p_{m-1}(1) + p_{m-1}(2)\bigr),
+\end{equation}
+giving $\ind(W_5, S^*_4) = 1/2$, $\ind(W_5, S^*_6) = 27/80$, and $\ind(W_5, S^*_8) = 9/28$, and converging as $m\to\infty$ to $\frac{3}{4}\cdot\frac{2}{3}\cdot\frac{2}{3} = \frac{1}{3}$. Consequently $\lambda(W_5) \ge 1/3$.
+\end{proposition}
+
+\begin{proof}
+A $3$-dimensional subcube $C \in \mathcal{C}_3(Q_{2m})$ chooses $3$ free coordinates $F \subset [2m]$ and fixes the remaining $2m-3$ coordinates, whose sums mod~$3$ on $A_1 \setminus F$ and $A_2 \setminus F$ are denoted $(a_0, b_0) \in \Z_3^2$.
+If $|F \cap A_1| = 3$ (all $3$ free axes in $A_1$), then every vertex of $C$ has the same second residue $b_0$; if $b_0 = 2$ then $|S^*_{2m} \cap C| = 0$, whereas if $b_0 \in \{0,1\}$ then the weights along $F$ take values $a_0 + \{0, 1^3, 2^3, 3\}$, yielding $|S^*_{2m} \cap C| \in \{5, 5, 6\}$---never $3$, so $C$ never induces $W_5$. By symmetry, $|F \cap A_2| = 3$ also gives $0$ copies of $W_5$.
+
+Suppose $|F \cap A_1| = 2$ and $|F \cap A_2| = 1$ (there are $\binom{m}{2}m$ such triples, and symmetrically $\binom{m}{2}m$ with $1$ in $A_1$ and $2$ in $A_2$). Along the single $A_2$-axis, the second residue takes the pair $\{b_0, b_0+1\} \pmod 3$: if $b_0 = 0$, both parallel $Q_2$-facets of $C$ have $b \in \{0,1\}$, so $|S^*_{2m} \cap C|$ is even ($4$ or $6$) and never $3$. If $b_0 \in \{1,2\}$, exactly one of the two parallel $Q_2$-facets has $b \in \{0,1\}$ while the other is all-$0$. On that active $Q_2$-facet, the first residue takes $\{a_0, a_0+1, a_0+1, a_0+2\} \pmod 3$, which avoids $2 \pmod 3$ on exactly $3$ vertices (necessarily forming an induced cherry $P_3 = W_5$ in $Q_3$) if and only if $a_0 \in \{0, 2\}$ (when $a_0 = 1$, it gives $2$ opposite vertices). Since the fixed coordinates on $A_1 \setminus F$ and $A_2 \setminus F$ are independent uniform binary strings of lengths $m-2$ and $m-1$, the exact probability of hitting $W_5$ conditional on $|F\cap A_1|=2, |F\cap A_2|=1$ is $(p_{m-2}(0)+p_{m-2}(2))(p_{m-1}(1)+p_{m-1}(2))$, establishing~\eqref{eq:mu-exact}.
+
+Finally, letting $\omega = e^{2\pi i/3}$, the discrete Fourier identity $p_k(r) = \frac{1}{3}\bigl(1 + 2\operatorname{Re}(\omega^{-r}(\frac{1+\omega}{2})^k)\bigr)$ satisfies $|p_k(r) - \frac{1}{3}| \le \frac{2}{3}\cdot 2^{-k}$ (since $|1+\omega|=1$), so $p_k(r) \to 1/3$ exponentially fast while $\frac{2\binom{m}{2}m}{\binom{2m}{3}} = \frac{3m(m-1)}{(2m-1)(2m-2)} \to \frac{3}{4}$. Thus $\ind(W_5, S^*_{2m}) \to \frac{3}{4}\cdot\frac{2}{3}\cdot\frac{2}{3} = \frac{1}{3}$.
+\end{proof}
+
+\begin{remark}[The $\pm 1$-Shift Limiting Measure $\mu^*$]
+As $m \to \infty$, when a random $d$-subcube $C$ is anchored at a uniform vertex $v \in \{0,1\}^{2m}$ with residue state $(a_0, b_0) \in \Z_3^2$ and $d$ random distinct directions $e_1,\dots,e_d$, flipping coordinate $e_k$ shifts its part sum by $+1 \pmod 3$ if $v_{e_k} = 0$ and by $-1 \equiv 2 \pmod 3$ if $v_{e_k} = 1$, each with probability $1/2$. Hence each axis independently carries one of the four shifts
+\[
+  \mathcal{S} := \{(1,0),\ (2,0),\ (0,1),\ (0,2)\} \subset \Z_3^2
+\]
+uniformly at random (probability $1/4$ each). Accounting for both signs $\pm 1$ is essential: restricting to $+1$ shifts breaks positive semidefiniteness of the averaged $(2,3)$ flag-product matrices on $\mu^*$, whereas with the true shift set $\mathcal{S}$ and full ordered $(r_0, r_1)$ symmetrization ($r_0 \neq r_1$), every averaged moment matrix $\mathbb{E}_{\mu^*}[M_b]$ is exact positive semidefinite and vanishes identically on the exact rational orthogonal complement $Z_b^{(\mu^*)}$ of the rooted flag vectors $\{u_b(\tau; \mu^*)\}$. Under $\mu^*$, exactly $10$ of the $402$ $B_4$-orbits of $Q_4$ carry positive probability, and exactly $55$ of the $119{,}552$ Case-1 $Q_5$ patterns lie in $\operatorname{supp}_{Q_5}(\mu^*)$.
+\end{remark}
+
+\section{Symbolic \texorpdfstring{$Q_5$}{Q5}-Lifted Flag-Algebra Identity and All-\texorpdfstring{$n$}{n} Envelope}
+
+Let $S \subseteq \{0,1\}^n$ be any vertex coloring for $n \ge 5$, written as $c: \{0,1\}^n \to \{0,1\}$. Let $\mathcal{O}_4$ ($|\mathcal{O}_4| = 402$) be the $B_4$-orbits of $Q_4$ colorings, and let $A \subset \mathcal{O}_4$ be an \emph{active set} of $|A| = 38$ orbits (comprising $1{,}358$ labeled $Q_4$ masks, including all $10$ orbits of $\operatorname{supp}_{Q_4}(\mu^*)$). Let $\mathcal{R}_3$ ($|\mathcal{R}_3| = 17$) denote the canonical $B_3$-orbit representatives of $Q_3$-facets appearing inside active $Q_4$-masks; for each $r \in \mathcal{R}_3$, let $\mathcal{E}(r) \subseteq \{0,\dots,255\}$ be the set of active $Q_3$-extensions $e$ such that the $Q_4$-mask $(r, e)$ belongs to $A$, with stabilizer $\Stab(r) = \{g \in B_3 : g\cdot r = r\}$.
+
+We combine four $Q_4$-level PSD block families and one $Q_5$-level $(3,4)$ PSD block family:
+\begin{itemize}
+  \item \textbf{Block $(0,2)$ ($t \in \{0,1\}$):} Rooted at a vertex $v$ of color $t$, extending by a $Q_2$-face $\{a,b\}$ classified into $6$ isomorphism types $f(v;a,b) := (c(v\oplus e_a)+c(v\oplus e_b)) + 3\,c(v\oplus e_a\oplus e_b) \in \{0,\dots,5\}$; PSD matrix $Q_{02,t} \in \Q^{6\times 6}_{\succeq 0}$.
+  \item \textbf{Block $(1,2)$ ($e \in \{0,1,2\}$):} Rooted at an oriented edge $(v, d_0)$ with $c(v) \le c(v\oplus e_{d_0})$ and $c(v)+c(v\oplus e_{d_0}) = e$, extending along $d \neq d_0$ into $4$ binary patterns $f \in \{0,1,2,3\}$; PSD matrix $Q_{12,e} \in \Q^{4\times 4}_{\succeq 0}$ (in our certificate, $Q_{12,0} \equiv 0$).
+  \item \textbf{Block $(2,3)$ ($\sigma \in \Sigma_2 = \{0,1,3,6,7,15\}$):} Rooted at an oriented $Q_2$-face $(v; r_0, r_1)$ with $r_0 \neq r_1$ whose ordered $4$-bit pattern $(c(v), c(v\oplus e_{r_0}), c(v\oplus e_{r_1}), c(v\oplus e_{r_0}\oplus e_{r_1}))$ matches a canonical representative $\sigma \in \Sigma_2$, extending along $e \notin \{r_0,r_1\}$ into $16$ labeled $4$-bit masks; PSD matrix $Q_{23,\sigma} \in \Q^{16\times 16}_{\succeq 0}$. (Only oriented faces whose $4$-bit pattern equals a canonical $\sigma \in \Sigma_2$ contribute, identically in both the global SOS and the local $Q_4$ evaluator.)
+  \item \textbf{Block $(3,4)$ ($r \in \mathcal{R}_3$):} Rooted at a $Q_3$-subcube $R$ whose canonical $B_3$-representative is $r \in \mathcal{R}_3$, extending along $e \notin \mathrm{dir}(R)$ into active extensions $i \in \mathcal{E}(r)$ (canonicalized via the fixed $g \in B_3$ mapping $R \mapsto r$), with $\Stab(r)$-averaged PSD matrix $Q_{34,r}^{\mathrm{sym}} := |\Stab(r)|^{-1}\sum_{g\in \Stab(r)} g\cdot Q_{34,r} \in \Q^{|\mathcal{E}(r)|\times |\mathcal{E}(r)|}_{\succeq 0}$.
+\end{itemize}
+
+For each $Q_4$ mask $H \in \{0,1\}^{16}$, define its $B_4$-invariant local $Q_4$ score
+\begin{align*}
+  f_4(H) := c_{W_5}(H)
+  &+ \frac{1}{96}\sum_{v\in V(Q_4)} \sum_{\{\{a,b\},\{c,d\}\}} \bigl(Q_{02,c(v)}[f_1,f_2] + Q_{02,c(v)}[f_2,f_1]\bigr) \\
+  &+ \frac{1}{384}\sum_{\substack{(v,d_0):\\ c_0 \le c_1}} \sum_{\{d_a,d_b\} \subset [4]\setminus\{d_0\}} \bigl(Q_{12,c_0+c_1}[f_1,f_2] + Q_{12,c_0+c_1}[f_2,f_1]\bigr) \\
+  &+ \frac{1}{384}\sum_{\substack{r_0, r_1 \in [4]\\ r_0 \neq r_1}} \sum_{\substack{v \in V(Q_4):\\ \mathrm{mask}(v;r_0,r_1)=\sigma\in\Sigma_2}} \bigl(Q_{23,\sigma}[f_{e_0},f_{e_1}] + Q_{23,\sigma}[f_{e_1},f_{e_0}]\bigr),
+\end{align*}
+where $\{e_0,e_1\} = [4]\setminus\{r_0,r_1\}$ and $c_{W_5}(H) \in \frac{1}{8}\{0,\dots,8\}$ is the fraction of the $8$ $Q_3$-facets of $H$ isomorphic to $W_5$. Because the $(2,3)$ sum ranges over all $12$ ordered pairs $r_0 \neq r_1$ ($192$ oriented embeddings $\times 2 = 384$ ordered terms), $f_4(H)$ is strictly $B_4$-invariant and depends only on the orbit $[H] \in \mathcal{O}_4$.
+
+For any $Q_5$ coloring $K \in \{0,1\}^{32}$, define its local $Q_5$ score
+\[
+  F_5(K) := \frac{1}{10} \sum_{H \subset K} f_4(H) \;+\; \frac{1}{40} \sum_{R \subset K} \mathbf{1}_{\mathrm{act}}(R; K)\, Q_{34,\mathrm{canon}(R)}^{\mathrm{sym}}\bigl[i_1(R,K),\, i_2(R,K)\bigr],
+\]
+where the first sum runs over the $10$ $Q_4$-facets of $K$, the second runs over all $40$ $Q_3$-subcubes $R \subset K$, and $\mathbf{1}_{\mathrm{act}}(R; K)$ indicates that both $Q_4$-facets of $K$ containing $R$ lie in the active set $A$ (contributing their canonicalized extension indices $i_1, i_2 \in \mathcal{E}(\mathrm{canon}(R))$).
+
+\begin{proposition}[Symbolic Global-to-Local $Q_5$ SOS Identity and All-$n$ Envelope]\label{prop:sos}
+Let $d_{02} := \max_{t,i} Q_{02,t}[i,i]$, $d_{12} := \max_{e,i} Q_{12,e}[i,i]$, $d_{23} := \max_{\sigma,i} Q_{23,\sigma}[i,i]$, and $d_{34} := \max_{r,i} Q_{34,r}^{\mathrm{sym}}[i,i]$. For every integer $n \ge 5$ and every coloring $S \subseteq \{0,1\}^n$,
+\begin{align}\label{eq:exact-sos}
+  \ind(W_5, S) &+ (G_{02} - E_{02}^{(1)} - E_{02}^{(2)}) + (G_{12} - E_{12}) \nonumber\\
+  &+ (G_{23} - E_{23}) + (G_{34} - E_{34})
+  \;=\; \frac{1}{N_5(n)} \sum_{K \in \mathcal{C}_5(Q_n)} F_5(K),
+\end{align}
+where $G_{02}, G_{12}, G_{23}, G_{34} \ge 0$ are explicit sums of squares and the remainders satisfy
+\begin{align*}
+  E_{02}^{(1)} \le \frac{4\,d_{02}}{n-3}, \quad
+  E_{02}^{(2)} \le \frac{2\,d_{02}}{(n-2)(n-3)}, \quad
+  E_{12} \le \frac{d_{12}}{n-2}, \quad
+  E_{23} \le \frac{d_{23}}{n-3}, \quad
+  E_{34} \le \frac{d_{34}}{n-4}.
+\end{align*}
+Consequently, letting $M_5 := \max_{K \in \{0,1\}^{32}} F_5(K)$, every $n \ge 5$ satisfies
+\begin{equation}\label{eq:env-general}
+  \ind(W_5, Q_n) \;\le\; M_5 + \frac{d_{12}}{n-2} + \frac{4\,d_{02} + d_{23}}{n-3} + \frac{d_{34}}{n-4} + \frac{2\,d_{02}}{(n-2)(n-3)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+First, uniform incidence gives $N_4(n) = 2^{n-4}\binom{n}{4}$, $N_5(n) = 2^{n-5}\binom{n}{5}$, and the exact double-counting identities
+\begin{align*}
+  96\,N_4(n) &= 2^n \binom{n}{2}\binom{n-2}{2}, &
+  384\,N_4(n) &= 2^n n(n-1)(n-2)(n-3), \\
+  10\,N_5(n) &= (n-4)\,N_4(n), &
+  80\,N_5(n) &= N_3(n)(n-3)(n-4).
+\end{align*}
+Averaging $c_{W_5}$ over $Q_4$'s and then over $Q_5$'s gives $\ind(W_5, S) = \frac{1}{N_5(n)}\sum_{K\in \mathcal{C}_5}\frac{1}{10}\sum_{H\subset K} c_{W_5}(H)$.
+
+For $(0,2)$, set
+\[
+  G_{02} := \frac{1}{96 N_4(n)} \sum_{v \in \{0,1\}^n} \biggl(\sum_{\{a,b\}} e_{f(v;a,b)}\biggr)^{\!\top} Q_{02,c(v)} \biggl(\sum_{\{c,d\}} e_{f(v;c,d)}\biggr) \ge 0.
+\]
+Splitting ordered pairs $(\{a,b\},\{c,d\})$ by intersection size $k = |\{a,b\}\cap\{c,d\}| \in \{0,1,2\}$: the disjoint ($k=0$) pairs lie in unique $Q_4$-subcubes and match the $(0,2)$ contribution to $\frac{1}{N_4(n)}\sum_{H\in\mathcal{C}_4} f_4(H)$ identically; the $k=1$ overlap sum $E_{02}^{(1)}$ has $2^n \binom{n}{2}\cdot 2(n-2)$ terms, each bounded by $d_{02}$ via Cauchy--Schwarz for PSD $Q_{02,t}$, giving $E_{02}^{(1)} \le \frac{2(n-2)\,d_{02}}{\binom{n-2}{2}} = \frac{4 d_{02}}{n-3}$; and the $k=2$ diagonal sum $E_{02}^{(2)}$ has $2^n \binom{n}{2}$ terms, giving $E_{02}^{(2)} \le \frac{d_{02}}{\binom{n-2}{2}} = \frac{2 d_{02}}{(n-2)(n-3)}$.
+
+For $(1,2)$, set
+\[
+  G_{12} := \frac{1}{2^n n(n-1)(n-2)} \sum_{\substack{(v,d_0):\\ c_0 \le c_1}} \biggl(\sum_{d\neq d_0} e_f\biggr)^{\!\top} Q_{12,c_0+c_1} \biggl(\sum_{d\neq d_0} e_f\biggr) \ge 0.
+\]
+Each off-diagonal triple $((v,d_0), d_a, d_b)$ spans a $Q_3$ contained in $(n-3)$ $Q_4$-subcubes; since $2^n n(n-1)(n-2)(n-3) = 384 N_4(n)$, the off-diagonal sum matches the $(1,2)$ contribution to $\frac{1}{N_4(n)}\sum_{H\in\mathcal{C}_4} f_4(H)$ identically. The diagonal ($d_a = d_b$) sum has at most $2^n n(n-1)$ terms (strictly fewer when $c_0 \neq c_1$), yielding $E_{12} \le \frac{d_{12}}{n-2}$.
+
+For $(2,3)$, set
+\[
+  G_{23} := \frac{1}{384 N_4(n)} \sum_{\sigma \in \Sigma_2} \sum_{\substack{(v;r_0,r_1):\\ \mathrm{mask}=\sigma}} \biggl(\sum_{e\notin\{r_0,r_1\}} e_f\biggr)^{\!\top} Q_{23,\sigma} \biggl(\sum_{e\notin\{r_0,r_1\}} e_f\biggr) \ge 0.
+\]
+Each off-diagonal ordered quadruple $(r_0,r_1,e_0,e_1)$ fixes a unique $Q_4$ containing $v$, matching the $(2,3)$ contribution to $\frac{1}{N_4(n)}\sum_H f_4(H)$ identically, while the diagonal ($e_0 = e_1$) sum has at most $2^n n(n-1)(n-2)$ terms, yielding $E_{23} \le \frac{d_{23}}{n-3}$.
+
+For $(3,4)$, set
+\[
+  G_{34} := \frac{1}{80 N_5(n)} \sum_{\substack{R \in \mathcal{C}_3:\\ \mathrm{canon}(R)\in\mathcal{R}_3}} \biggl(\sum_{e \text{ active}} e_{i(R,e)}\biggr)^{\!\top} Q_{34,\mathrm{canon}(R)}^{\mathrm{sym}} \biggl(\sum_{e \text{ active}} e_{i(R,e)}\biggr) \ge 0.
+\]
+Each off-diagonal ordered pair of distinct active extensions $(e_1,e_2)$ spans a unique $Q_5$-subcube $K \supset R$ and contributes twice by symmetry of $Q_{34}^{\mathrm{sym}}$, matching the local $(3,4)$ average
+\[
+  \frac{1}{40\,N_5(n)} \sum_{K\in\mathcal{C}_5} \sum_{R\subset K} \mathbf{1}_{\mathrm{act}}(R;K)\,Q_{34,\mathrm{canon}(R)}^{\mathrm{sym}}[i_1,i_2]
+\]
+identically. The diagonal ($e_1 = e_2$) sum has at most $N_3(n)(n-3)$ terms, yielding $E_{34} \le \frac{d_{34}}{n-4}$.
+
+Summing all five identities gives~\eqref{eq:exact-sos}; dropping $G_{02}+G_{12}+G_{23}+G_{34} \ge 0$ and applying $F_5(K) \le M_5$ yields~\eqref{eq:env-general}.
+\end{proof}
+
+\subsection{Exhaustive Three-Way \texorpdfstring{$Q_5$}{Q5} Dichotomy Over All \texorpdfstring{$2^{32}$}{2\^{}32} Colorings}
+
+Any $Q_5$ coloring $K \in \{0,1\}^{32}$ falls into at least one of three mutually exhaustive cases depending on its $10$ $Q_4$-facets (since any two non-opposite facets of $Q_5$ are adjacent and intersect in a $Q_3$):
+\begin{enumerate}
+  \item \textbf{Case 2a ($\le 1$ active $Q_4$-facet):} No $Q_3$-subcube of $K$ has two active $Q_4$-extensions, so the $(3,4)$ sum vanishes identically and $F_5(K) \le M_{2a}$, where
+  \[
+    M_{2a} := \max\Bigl(\max_{H \notin A} f_4(H),\;\; \tfrac{1}{10}\max_{H \in A} f_4(H) + \tfrac{9}{10}\max_{H \notin A} f_4(H)\Bigr).
+  \]
+  \item \textbf{Case 2b (exactly $2$ active $Q_4$-facets, opposite in $Q_5$):} Up to $B_5$-symmetry, fix the $x_4=0$ facet $F_0$ to the canonical representative of an orbit $o \in A$, let the opposite $x_4=1$ facet $F_1$ range over all $1{,}358$ labeled active masks in $A$, and require all $8$ side $Q_4$-facets (formed by pairing corresponding $Q_3$-facets of $F_0$ and $F_1$) to lie outside $A$. Again the $(3,4)$ sum vanishes, and $F_5(K) \le M_{2b} := \max_{(F_0, F_1)} \frac{1}{10}\sum_{H\subset K} f_4(H)$ over all $2{,}570$ distinct sorted $10$-orbit profiles.
+  \item \textbf{Case 1 ($\ge 2$ adjacent active $Q_4$-facets sharing a $Q_3$-subcube $R$):} Up to $B_5$-symmetry, place $R$ at $x_3=x_4=0$ with canonical $B_3$-representative $r \in \mathcal{R}_3$; its two adjacent active facets $(r, e_1)$ and $(r, e_2)$ satisfy $e_1, e_2 \in \mathcal{E}(r)$, enumerated up to $\Stab(r)$-equivalence with $e_1 \le e_2$ (explicitly including diagonal pairs $e_1 = e_2$), while the remaining $8$ vertices ($x_3 = x_4 = 1$, byte $c \in \{0,\dots,255\}$) range freely over all $256$ possibilities. This yields $119{,}552 = 467 \times 256$ explicit $32$-bit masks covering every Case-1 coloring, with $M_1 := \max_{K \in \text{Case 1}} F_5(K)$.
+\end{enumerate}
+Hence $M_5 = \max(M_1, M_{2b}, M_{2a})$ holds unconditionally across all $2^{32}$ colorings of $Q_5$.
+
+\section{Exact Zero-Gap Rational Certificate and Verification}
+
+\subsection{Nullspace Reduction and Exact \texorpdfstring{$27 \times 27$}{27x27} Rational Projection}
+
+Starting from the active set $A$ of $|A| = 38$ tight $Q_4$-orbits ($1{,}358$ masks, $17$ canonical $Q_3$-roots), we first projected every $(0,2)$, $(1,2)$, $(2,3)$, and $(3,4)$ block onto the exact rational orthogonal complement $Z_b^{(\mu^*)}$ of the $\pm 1$-shift flag vectors of $\mu^*$. Cutting-plane SDP optimization at $Q_5$ converged to $\mathrm{UB} - 1/3 = 1.097\times 10^{-8}$ with $265$ tight Case-1 patterns separated by a spectral gap $> 10^{-4}$ from all other $119{,}287$ Case-1 patterns. Inspecting the zero-eigenspaces of the projected matrices revealed exact small-denominator rational tangent vectors (for instance, $[-1,0,0,1,0,0]$ in $(0,2)_1$, $[-1,1,1,1]$ killing $(1,2)_0$ identically, $[-1,1,0,0]$ in $(1,2)_1$, and half/quarter-integer vectors in $(2,3)_6, (2,3)_7$). Intersecting $Z_b^{(\mu^*)}$ with the exact rational orthogonal complements of these tangent vectors produced integer basis matrices $Z_b$ with entries in $\{-4,\dots,4\}$ (and purely in $\{-1,0,1\}$ across all $17$ $(3,4)$ blocks), reducing the $10$ surviving $Q_4$ blocks and $17$ $(3,4)$ blocks to $1{,}333$ symmetric scalar variables.
+
+Remarkably, the $265$ linear equality constraints $F_5(K) = 1/3$ have exact rank \emph{only $27$} over those $1{,}333$ variables. Solving the strictly interior cutting-plane SDP over the $27$ independent equalities with CLARABEL converged in $2$ iterations ($83.5\,$s on OVH Limburgo) to an optimal interior point with strict non-tight slack $+2.000\times 10^{-3}$ across all $119{,}287$ non-tight Case-1 patterns, Case 2a, and Case 2b, and minimum reduced block eigenvalue $+2.000\times 10^{-4}$ (in QR coordinates; $+8.77\times 10^{-6}$ in exact integer $Z_b$ coordinates). Rounding the $1{,}333$ entries to denominator $S = 10^5$ and applying exact rational correction $\Delta y_B = A_B^{-1}(b_{\mathrm{eq}} - A_{\mathrm{eq}} y^{\mathrm{round}})$ via Gauss--Jordan inversion of a single well-conditioned $27\times 27$ integer pivot submatrix $A_B$ ($\kappa_2(A_B) = 736.0$, $0.11\,$s) yielded an exact rational certificate with common integer denominator
+\begin{align*}
+  D_Y &= 27{,}753{,}076{,}800{,}000, \\
+  D_5 &= 3{,}840\,D_Y = 106{,}571{,}814{,}912{,}000{,}000 = 3 \times 35{,}523{,}938{,}304{,}000{,}000.
+\end{align*}
+The complete certificate (\texttt{certs/cert\_w5\_exact\_one\_third.json}) occupies $41{,}717$ bytes.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Summary of the exact zero-gap $Q_5$ dichotomy audit and finite-dimension envelope constants certified at common denominator $D_5 = 3{,}840\,D_Y = 106{,}571{,}814{,}912{,}000{,}000$ ($D_5/3 = 35{,}523{,}938{,}304{,}000{,}000$).}
+\label{tab:audit}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Regime / Quantity & Count & Exact Integer Value ($\times D_5$) & Margin Below $1/3$ \\
+\midrule
+Tight Case 1 ($F_5 = 1/3$) & $265$ ($55/55$ of $\mu^*$) & $35{,}523{,}938{,}304{,}000{,}000$ & $0$ (exact equality) \\
+Non-tight Case 1 ($F_5 < 1/3$) & $119{,}287$ & $35{,}311{,}282{,}998{,}640{,}128$ & $> 1.9954 \times 10^{-3}$ \\
+Case 2a ($\le 1$ active $Q_4$) & All other $Q_5$'s & $35{,}310{,}986{,}574{,}758{,}016$ & $> 1.9981 \times 10^{-3}$ \\
+Case 2b (opposite active pair) & $2{,}570$ profiles & $33{,}520{,}999{,}555{,}252{,}608$ & $> 1.8794 \times 10^{-2}$ \\
+Violations ($F_5 > 1/3$) & $0$ & --- & $0$ across $2^{32}$ masks \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Exact Diagonal Bounds \& All-$n$ Envelope Constants ($n \ge 5$, denominators divide $10^5$):}} \\
+\midrule
+\multicolumn{2}{@{}l}{$d_{02} = 18{,}016{,}464{,}866{,}256\quad (d_{02}/D_Y = 64{,}917/10^5)$} &
+\multicolumn{2}{r}{$C_{n-2} = 31{,}037/12{,}500 = 2.48296$} \\
+\multicolumn{2}{@{}l}{$d_{12} = 68{,}909{,}779{,}571{,}328\quad (d_{12}/D_Y = 31{,}037/12{,}500)$} &
+\multicolumn{2}{r}{$C_{n-3} = 451{,}851/100{,}000 = 4.51851$} \\
+\multicolumn{2}{@{}l}{$d_{23} = 53{,}336{,}695{,}586{,}544\quad (d_{23}/D_Y = 192{,}183/10^5)$} &
+\multicolumn{2}{r}{$C_{n-4} = 49{,}493/100{,}000 = 0.49493$} \\
+\multicolumn{2}{@{}l}{$48\,d_{34} = 659{,}319{,}854{,}429{,}952\quad (d_{34}/D_Y = 49{,}493/10^5)$} &
+\multicolumn{2}{r}{$C_{(n-2)(n-3)} = 64{,}917/50{,}000 = 1.29834$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Dimensions and exact integer basis bounds of all $27$ strictly positive definite reduced blocks ($10$ at $Q_4$ level + $17$ at $Q_5$ $(3,4)$ level; block $(1,2)_0$ is identically $0$), each verified strictly positive definite via exact \texttt{Fraction} Sylvester $LDL^\top$ factorization (minimum exact pivot $> 8.1\times 10^{-6}$).}
+\label{tab:blocks}
+\begin{tabular}{@{}lcrc|lcrc|lcrc@{}}
+\toprule
+Block & Full & Red. & $\max|Z|$ & Block & Full & Red. & $\max|Z|$ & Block & Full & Red. & $\max|Z|$ \\
+\midrule
+$(0,2)_0$ & $6$ & $2$ & $4$ & $(2,3)_{15}$ & $16$ & $15$ & $1$ & $(3,4)_{31}$ & $1$ & $1$ & $1$ \\
+$(0,2)_1$ & $6$ & $4$ & $2$ & $(3,4)_0$ & $42$ & $22$ & $1$ & $(3,4)_{60}$ & $8$ & $6$ & $1$ \\
+$(1,2)_1$ & $4$ & $2$ & $2$ & $(3,4)_1$ & $11$ & $10$ & $1$ & $(3,4)_{63}$ & $6$ & $3$ & $1$ \\
+$(1,2)_2$ & $4$ & $3$ & $1$ & $(3,4)_6$ & $12$ & $5$ & $1$ & $(3,4)_{105}$ & $12$ & $12$ & $1$ \\
+$(2,3)_0$ & $16$ & $6$ & $1$ & $(3,4)_7$ & $16$ & $8$ & $1$ & $(3,4)_{107}$ & $10$ & $8$ & $1$ \\
+$(2,3)_1$ & $16$ & $10$ & $2$ & $(3,4)_{15}$ & $4$ & $4$ & $1$ & $(3,4)_{111}$ & $5$ & $5$ & $1$ \\
+$(2,3)_3$ & $16$ & $13$ & $1$ & $(3,4)_{23}$ & $6$ & $5$ & $1$ & $(3,4)_{126}$ & $10$ & $7$ & $1$ \\
+$(2,3)_6$ & $16$ & $14$ & $1$ & $(3,4)_{24}$ & $18$ & $12$ & $1$ & $(3,4)_{127}$ & $6$ & $6$ & $1$ \\
+$(2,3)_7$ & $16$ & $14$ & $1$ & $(3,4)_{25}$ & $6$ & $4$ & $1$ & $(3,4)_{255}$ & $16$ & $16$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Three-Layer Independent Verification and Honest Scope}
+
+To guarantee zero floating-point rounding risk and full reproducibility, the repository \url{https://github.com/lluiseriksson/hypercube-w5-inducibility-exact} (MIT license) ships three independent verification layers run continuously in Ubuntu GitHub Actions CI:
+\begin{enumerate}
+  \item \textbf{Primary AST-audited zero-float stdlib verifier} (\texttt{verify/verify\_zero\_float.py}, $6/6$ PASS): parses its own AST to ban all floating-point/complex literals, calls, and scientific libraries; checks schema and $D_5 = 3 \cdot \mathrm{target}$; certifies strict positive definiteness of all $27/27$ reduced matrices $Y_b$ via exact \texttt{Fraction} Sylvester $LDL^\top$ factorization (every pivot $> 8.1\times 10^{-6}$); evaluates $f_4$ across all $402$ $Q_4$-orbits and checks Case 2a and all $2{,}570$ Case-2b profiles; exhaustively scans all $119{,}552$ Case-1 masks in exact integer arithmetic ($0$ violations, $265$ exact equalities including all $55/55$ Case-1 realizations of $\mu^*$, strict slack $> 1.995\times 10^{-3}$ on all $119{,}287$ remaining masks); and extracts all exact diagonal bounds.
+  \item \textbf{Independent cross-verifier and finite-$n$ exact SOS check} (\texttt{verify/verify\_cross\_\allowbreak and\_invariance.py}, $5/5$ PASS): independently AST-audited zero-float; checks exact $B_4$-invariance of $f_4$ across all $402$ orbits; evaluates both sides of Proposition~\ref{prop:sos}~\eqref{eq:exact-sos} directly in exact \texttt{Fraction} arithmetic on four finite hypercubes ($Q_5$ and $Q_6$ under both $\mu^*$ and asymmetric colorings), verifying $\mathrm{LHS} - \mathrm{RHS} = 0$ verbatim (with $\mathrm{RHS} = 1/3$ identically on $Q_5(\mu^*)$ and $Q_6(\mu^*)$) and all five remainder inequalities; verifies~\eqref{eq:mu-exact} by brute force on $Q_4, Q_6, Q_8$; and confirms the exact reduced envelope constants in Table~\ref{tab:audit} and sharp crossover $n_0 = 117{,}135$.
+  \item \textbf{Zero-dependency Lean~4.31.0 formalization} (\texttt{lean/W5Exact/\allowbreak ExactInducibility.lean}, \texttt{lean/Main.lean}): compiles with zero warnings, zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}, and standard axioms only (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}). It formally certifies exact divisibility (\texttt{D5\_eq\_\allowbreak three\_target}), all three strict stability bounds below $1/3$ (\texttt{c2a\_strict\_\allowbreak below\_one\_third}, \texttt{c2b\_strict\_\allowbreak below\_one\_third}, \texttt{c1\_nontight\_\allowbreak strict\_below\_one\_third}), the four reduced envelope constants (\texttt{exact\_c\_n2} through \texttt{exact\_c\_n23}), strict one-step monotonicity (\texttt{rem\_strict\_step}), the sharp crossover at $n_0 = 117{,}135$ (\texttt{envW5\_beats\_\allowbreak bp\_all\_ge\_117135} and non-crossing at $117{,}134$), and the quantitative limit theorem \texttt{envW5\_tendsto\_\allowbreak one\_third} ($\forall k \ge 1, \forall n \ge 9k+5,\ \mathrm{rem}(n) < 1/k$). As stated in the Abstract, Lean certifies the arithmetic inequalities, monotone all-$n$ envelope, and $\varepsilon$-$N$ limit theorem rather than re-running the $2^{32}$ dichotomy scan or the symbolic SOS derivation.
+\end{enumerate}
+
+\section{Conclusion and Remaining Open \texorpdfstring{$3$}{3}-Cube Inducibilities}
+
+Theorem~\ref{thm:main} settles the exact inducibility $\lambda(W_5) = 1/3$ with zero gap and a quantitative $O(1/n)$ convergence rate, leaving only two unresolved $3$-cube configurations in the classification of Goldwasser--Hansen~\cite{GoldwasserHansen2024} and Bodn\'ar--Pikhurko~\cite{BodnarPikhurko2025}: the single vertex $W_3 = \{(0,0,0)\}$ (where $\lambda(3,1) \in [1/2, 0.5826430]$~\cite{Eriksson2026HypercubeStats}) and the single edge $W_4 = \{(0,0,0),(1,0,0)\}$.
+
+\begin{openproblem}[Stability and Uniqueness of $\mu^*$]
+Does the strict $Q_5$-level stability gap ($\ge 1.995\times 10^{-3}$ outside the $265$ tight patterns) yield a global structural stability theorem showing that every sequence $S_n \subseteq \{0,1\}^n$ with $\ind(W_5, S_n) \to 1/3$ is asymptotically close in edit distance to the balanced two-part mod-$3$ product construction $\mu^*$ (or characterize all limiting flag measures supported on the $265$ tight $Q_5$ patterns)?
+\end{openproblem}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
